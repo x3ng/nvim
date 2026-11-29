@@ -27,14 +27,14 @@ return {
       "clangd",
       "--background-index",
       "--clang-tidy",
-      "--header-insertion=iwyu",
+      "--header-insertion=never",
       "--completion-style=bundled",
       -- clangd logs every TU/stdlib lookup to stderr by default; that ended up
       -- as ~750k lines inside ~/.local/state/nvim/lsp.log
       "--log=error",
     },
     filetypes = { "c", "cpp", "objc", "objcpp", "cuda" },
-    root_markers = { ".clangd", ".clang-tidy", ".clang-format", "compile_commands.json", ".git" },
+    root_markers = { ".clangd", ".clang-tidy", ".clang-format", "compile_commands.json", "compile_flags.txt", ".git" },
   },
 
   marksman = {

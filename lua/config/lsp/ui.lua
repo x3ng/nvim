@@ -44,13 +44,20 @@ function M.setup()
       --   K      hover                 (buffer-local, on attach)
       --   <C-s>  signature help        (insert mode, global)
       --   gO     document symbols      (global)
-      --   gra grn grr gri grt grx      code action / rename / references /
-      --                                implementation / type def / codelens
+      --   gra grn grx                  code action / rename / codelens
       --   ]d [d  diagnostics, ]w [w    with the `jump.on_jump` float above
       -- `gr`/`gi` used to be shadowed here by a global reference/implementation
-      -- map, which killed the whole `gr*` family — do not bring that back.
-      map("gd", vim.lsp.buf.definition, "Goto Definition")
-      map("gD", vim.lsp.buf.declaration, "Goto Declaration")
+      -- map, which killed the whole `gr*` family — only map the full `grr`/`gri`/`grt`.
+      map("gd", function() Snacks.picker.lsp_definitions() end, "Goto Definition")
+      map("gD", function() Snacks.picker.lsp_declarations() end, "Goto Declaration")
+      map("grr", function() Snacks.picker.lsp_references() end, "References")
+      map("gri", function() Snacks.picker.lsp_implementations() end, "Goto Implementation")
+      map("grt", function() Snacks.picker.lsp_type_definitions() end, "Goto Type Definition")
+
+      local client = ev.data and vim.lsp.get_client_by_id(ev.data.client_id)
+      if client and client.name == "clangd" then
+        map("<leader>ch", "<cmd>LspClangdSwitchSourceHeader<cr>", "Switch Source/Header")
+      end
 
       map("<leader>cd", function() vim.diagnostic.open_float({ scope = "cursor" }) end, "Diagnostics Float")
 

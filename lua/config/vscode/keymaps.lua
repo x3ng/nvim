@@ -29,6 +29,8 @@ for _, binding in ipairs({
   { "<leader>sr", "workbench.action.replaceInFiles", "Replace in Files" },
   { "<leader>uw", "editor.action.toggleWordWrap", "Toggle Wrap" },
   { "<leader>uC", "workbench.action.selectTheme", "Color Theme" },
+  { "<leader>ue", "workbench.action.toggleSidebarVisibility", "Toggle Explorer Sidebar" },
+  { "<leader>uo", "outline.focus", "Focus Symbols Outline" },
   { "<C-/>", "workbench.action.terminal.toggleTerminal", "Toggle Terminal" },
   { "<leader>gs", "workbench.view.scm", "Source Control" },
   { "<leader>cp", "markdown.showPreviewToSide", "Markdown Preview" },
@@ -44,6 +46,7 @@ for _, binding in ipairs({
   { "]d", "editor.action.marker.next", "Next Diagnostic" },
   { "[d", "editor.action.marker.prev", "Previous Diagnostic" },
   { "<leader>cd", "editor.action.showHover", "Diagnostic / Hover" },
+  { "<leader>ch", "C_Cpp.SwitchHeaderSource", "Switch Source/Header" },
 }) do
   map("n", binding[1], binding[2], binding[3])
 end
@@ -69,3 +72,8 @@ vim.keymap.set("n", "<leader>uh", function()
   local current = vscode.get_config("editor.inlayHints.enabled")
   vscode.update_config("editor.inlayHints.enabled", current == "off" and "on" or "off", "global")
 end, { desc = "Toggle Inlay Hints" })
+vim.keymap.set("n", "<leader>ub", function()
+  local vscode = require("vscode")
+  local current = vscode.get_config("breadcrumbs.enabled")
+  vscode.update_config("breadcrumbs.enabled", current == false, "global")
+end, { desc = "Toggle Breadcrumbs" })

@@ -199,6 +199,9 @@ return {
 
     -- Terminals
     { "<C-/>", function() terminal("float") end, desc = "Toggle Terminal", mode = { "n", "t" } },
+    -- Inside tmux or legacy terminals, Ctrl+/ sends <C-_> (0x1f) instead of <C-/>.
+    { "<C-_>", function() terminal("float") end, desc = "which_key_ignore", mode = { "n", "t" } },
+    { "<leader>tf", function() terminal("float") end, desc = "Float Terminal" },
     { "<leader>th", function() terminal("bottom") end, desc = "Horizontal Terminal" },
     { "<leader>tv", function() terminal("right") end, desc = "Vertical Terminal" },
 

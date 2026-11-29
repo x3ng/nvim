@@ -67,10 +67,10 @@ local function visual_mapping(func)
 end
 
 function M.setup()
-  vim.keymap.set("n", "gy", function() M.copy_location(false) end, { desc = "Copy location" })
-  vim.keymap.set("x", "gy", visual_mapping("copy_location"), { silent = true, desc = "Copy location" })
-  vim.keymap.set("n", "gY", function() M.copy_with_code(false) end, { desc = "Copy location with code" })
-  vim.keymap.set("x", "gY", visual_mapping("copy_with_code"), { silent = true, desc = "Copy location with code" })
+  vim.keymap.set("n", "<leader>yl", function() M.copy_location(false) end, { desc = "Copy Location" })
+  vim.keymap.set("x", "<leader>yl", visual_mapping("copy_location"), { silent = true, desc = "Copy Location" })
+  vim.keymap.set("n", "<leader>yc", function() M.copy_with_code(false) end, { desc = "Copy Location with Code" })
+  vim.keymap.set("x", "<leader>yc", visual_mapping("copy_with_code"), { silent = true, desc = "Copy Location with Code" })
 end
 
 return M

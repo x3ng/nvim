@@ -9,23 +9,28 @@ local function check()
   -- These actions are conditional in regular editing; check their real hooks.
   require("lazy").load({ plugins = { "nvim-lspconfig", "gitsigns.nvim", "which-key.nvim" } })
   require("plugins.gitsigns").opts.on_attach(vim.api.nvim_get_current_buf())
+  local get_client_by_id = vim.lsp.get_client_by_id
+  vim.lsp.get_client_by_id = function(id) return id == 1 and { name = "clangd" } or nil end
   for _, group in ipairs({ "UserLspConfig", "UserMarkdownPreview" }) do
     local hooks = vim.api.nvim_get_autocmds({ group = group })
     assert(#hooks == 1)
-    hooks[1].callback({ buf = vim.api.nvim_get_current_buf() })
+    hooks[1].callback({ buf = vim.api.nvim_get_current_buf(), data = { client_id = 1 } })
   end
+  vim.lsp.get_client_by_id = get_client_by_id
   for _, key in ipairs({
     "ff", "fe", "fE", "fn", "fr", "fp", "bb", "bd", "bs", "bS",
     "sg", "ss", "sS", "sd", "sD", "sc", "sh", "sk", "sm", "sj", "sl", "sq", "s/", "s:",
-    "sr", "sw", "sb", "st", "cf", "cd", "cr", "cp", "hs", "hr", "hp", "hb", "hd",
-    "gg", "gG", "gd", "gD", "gH", "?", "uw", "ul", "uc", "uC", "uh", "us",
-    "nh", "nd", "th", "tv", "qq", "qs", "qS", "ql", "qd", "w",
+    "sr", "sw", "sb", "st", "cf", "cd", "ch", "cr", "cp", "hs", "hr", "hp", "hb", "hd",
+    "gg", "gG", "gd", "gD", "gH", "?", "uw", "ul", "uc", "uC", "uh", "ub", "ue", "uo",
+    "yl", "yc", "nh", "nd", "tf", "th", "tv", "qq", "qs", "qS", "ql", "qd", "w",
   }) do present(key) end
   present("sv", "x")
   present("cf", "x")
+  present("yl", "x")
+  present("yc", "x")
   for _, mode in ipairs({ "n", "x" }) do
     for _, key in ipairs({ "gy", "gY" }) do
-      assert(vim.fn.maparg(key, mode) ~= "", "Missing copy mapping: " .. key)
+      assert(vim.fn.maparg(key, mode) == "", "Old copy mapping still present: " .. key)
     end
   end
 
@@ -47,17 +52,17 @@ local function check()
   end
   vim.api.nvim_win_set_cursor(0, { 2, 0 })
   feed("Vj")
-  feed("gy")
+  feed(" yl")
   assert(vim.fn.getreg('"') == location .. "2-3", vim.fn.getreg('"'))
   vim.api.nvim_win_set_cursor(0, { 2, 0 })
   feed("Vj")
-  feed("gY")
+  feed(" yc")
   assert(vim.fn.getreg('"') == "local b = 2\nlocal c = 3\n" .. location .. "2-3", vim.fn.getreg('"'))
   vim.api.nvim_win_set_buf(0, original_buf)
   vim.api.nvim_buf_delete(buf, { force = true })
   for _, key in ipairs({
     "fb", "ce", "fg", "fs", "fS", "fd", "fD", "fc", "fh", "fk", "fm", "fj", "fl", "fq", "f/", "f:",
-    "df", "lr", "mp", ".", "S", "nm", "nc",
+    "df", "lr", "mp", ".", "S", "nm", "nc", "us",
   }) do assert(not next(mapping(key)), "Old mapping still present: " .. key) end
 
   -- Verify callback dispatch without launching external processes or picker UI.
@@ -68,15 +73,20 @@ local function check()
     for _, source in ipairs({
       "buffers", "grep", "commands", "help", "diagnostics", "diagnostics_buffer", "lsp_symbols",
       "lsp_workspace_symbols", "keymaps", "marks", "jumps", "loclist", "qflist", "search_history", "command_history",
+      "lsp_definitions", "lsp_declarations", "lsp_references", "lsp_implementations", "lsp_type_definitions",
     }) do
       Snacks.picker[source] = function() called[#called + 1] = source end
     end
     for _, key in ipairs({ "bb", "sg", "sc", "sh", "sd", "sD", "ss", "sS", "sk", "sm", "sj", "sl", "sq", "s/", "s:" }) do
       mapping(key).callback()
     end
+    for _, lhs in ipairs({ "gd", "gD", "grr", "gri", "grt" }) do
+      vim.fn.maparg(lhs, "n", false, true).callback()
+    end
     assert(vim.deep_equal(called, {
       "buffers", "grep", "commands", "help", "diagnostics", "diagnostics_buffer", "lsp_symbols",
       "lsp_workspace_symbols", "keymaps", "marks", "jumps", "loclist", "qflist", "search_history", "command_history",
+      "lsp_definitions", "lsp_declarations", "lsp_references", "lsp_implementations", "lsp_type_definitions",
     }))
   end)
   _G.Snacks = original

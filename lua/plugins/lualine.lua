@@ -33,6 +33,6 @@ return {
       lualine_y = { "progress" },
       lualine_z = { "location" },
     },
-    extensions = { "oil", "lazy", "mason", "quickfix" },
+    extensions = { "oil", "lazy", "mason", "quickfix", "aerial", "nvim-tree" },
   },
 }

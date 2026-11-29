@@ -11,6 +11,7 @@ local fn, api = vim.fn, vim.api
 
 local statefile = fn.stdpath("state") .. "/user-theme"
 local previewing = false
+local loaded = false
 
 -- Line 1 is the colorscheme; optional line 2 is 'background' (older files lack it).
 local function read_state(path)
@@ -38,7 +39,7 @@ return {
     api.nvim_create_autocmd("ColorScheme", {
       group = api.nvim_create_augroup("UserTheme", { clear = true }),
       callback = function(args)
-        if not previewing then write_state(statefile, args.match, vim.o.background) end
+        if loaded and not previewing then write_state(statefile, args.match, vim.o.background) end
       end,
     })
   end,
@@ -55,6 +56,7 @@ return {
   -- Called after lazy.setup so theme plugins can be loaded by :colorscheme.
   load = function()
     local persisted, background = read_state(statefile)
+    loaded = true
     if background then vim.o.background = background end
     if not (persisted and pcall(vim.cmd.colorscheme, persisted)) then
       if not pcall(vim.cmd.colorscheme, default) then vim.cmd.colorscheme("default") end

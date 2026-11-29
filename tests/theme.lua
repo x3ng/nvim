@@ -8,7 +8,15 @@ local function check()
   assert(vim.fn.maparg("<leader>ut", "n") == "", "Transparency toggle still exists")
   -- Legacy state must not override native theme backgrounds.
   vim.fn.writefile({ "1" }, state .. "/user-transparent")
-  for _, theme in ipairs({ "vscode", "gruvbox", "tokyonight-night", "catppuccin-mocha" }) do
+  for _, theme in ipairs({
+    "vscode",
+    "gruvbox",
+    "gruvbox-material",
+    "kanagawa-dragon",
+    "everforest",
+    "tokyonight-night",
+    "catppuccin-mocha",
+  }) do
     vim.cmd.colorscheme(theme)
     assert(hl("Normal").bg, theme .. ": missing opaque background")
     assert(saved("user-theme") == theme)

@@ -20,6 +20,7 @@ require("lazy").setup({ { import = "plugins" } }, {
       return not vscode or shared_plugins[plugin.name] == true
     end,
   },
+  install = { colorscheme = { "catppuccin-mocha", "vscode", "default" } },
   checker = { enabled = false },
   change_detection = { enabled = not vscode },
 })

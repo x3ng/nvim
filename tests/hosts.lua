@@ -32,7 +32,12 @@ local function check()
     for _, name in ipairs({ "snacks.nvim", "noice.nvim", "blink.cmp", "mason.nvim", "nvim-treesitter" }) do
       assert(config.spec.ignore_installed[name], "Plugin not protected from clean: " .. name)
     end
-    local calls, settings = {}, { ["editor.lineNumbers"] = "on", ["editor.renderLineHighlight"] = "line", ["editor.inlayHints.enabled"] = "on" }
+    local calls, settings = {}, {
+      ["editor.lineNumbers"] = "on",
+      ["editor.renderLineHighlight"] = "line",
+      ["editor.inlayHints.enabled"] = "on",
+      ["breadcrumbs.enabled"] = true,
+    }
     package.loaded.vscode = {
       action = function(command) calls[#calls + 1] = command end,
       get_config = function(name) return settings[name] end,
@@ -55,6 +60,7 @@ local function check()
     invoke("<leader>sd")
     invoke("<leader>sk")
     invoke("<leader>cd")
+    invoke("<leader>ch")
     invoke("<leader>cp")
     assert(vim.deep_equal(calls, {
       "workbench.action.quickOpen", "editor.action.formatDocument",
@@ -63,17 +69,19 @@ local function check()
       "workbench.action.showCommands", "workbench.action.gotoSymbol",
       "workbench.action.showAllSymbols", "workbench.actions.view.problems",
       "workbench.action.openGlobalKeybindings", "editor.action.showHover",
-      "markdown.showPreviewToSide",
+      "C_Cpp.SwitchHeaderSource", "markdown.showPreviewToSide",
     }))
     invoke("<leader>ul")
     invoke("<leader>uc")
     invoke("<leader>uh")
-    assert(settings["editor.inlayHints.enabled"] == "off")
+    invoke("<leader>ub")
+    assert(settings["editor.inlayHints.enabled"] == "off" and settings["breadcrumbs.enabled"] == false)
     assert(settings["editor.lineNumbers"] == "relative" and settings["editor.renderLineHighlight"] == "none")
     invoke("<leader>ul")
     invoke("<leader>uc")
     invoke("<leader>uh")
-    assert(settings["editor.inlayHints.enabled"] == "on")
+    invoke("<leader>ub")
+    assert(settings["editor.inlayHints.enabled"] == "on" and settings["breadcrumbs.enabled"] == true)
     assert(settings["editor.lineNumbers"] == "on" and settings["editor.renderLineHighlight"] == "line")
   else
     assert(not package.loaded["config.lsp.servers"], "LSP configured before a file was opened")
