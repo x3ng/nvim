@@ -52,7 +52,7 @@ if not vim.g.vscode then
   vim.opt.linebreak = true -- break on word boundaries, not mid-word
   vim.opt.breakindent = true -- wrapped continuation keeps the original indent
   vim.opt.smoothscroll = true -- <C-d>/<C-u>/<C-f>/<C-b> move by screen line, not buffer line
-  vim.opt.scrolloff = 8 -- keep context around the cursor
+  vim.opt.scrolloff = 3 -- keep three context lines around the cursor
   vim.opt.sidescrolloff = 8 -- only kicks in when `wrap` is toggled off
   vim.opt.splitkeep = "screen" -- text stays put when splitting/closing windows
   vim.opt.foldlevel = 99 -- initially open folds; autocmds must not reset user changes
