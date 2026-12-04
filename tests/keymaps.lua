@@ -60,6 +60,23 @@ local function check()
   assert(vim.fn.getreg('"') == "local b = 2\nlocal c = 3\n" .. location .. "2-3", vim.fn.getreg('"'))
   vim.api.nvim_win_set_buf(0, original_buf)
   vim.api.nvim_buf_delete(buf, { force = true })
+
+  -- Enter inside an empty pair expands to three lines regardless of whether
+  -- mini.pairs or a completion plugin installed the <CR> mapping first.
+  require("lazy").load({ plugins = { "mini.pairs" } })
+  local pair_buf = vim.api.nvim_create_buf(true, false)
+  vim.api.nvim_win_set_buf(0, pair_buf)
+  vim.bo[pair_buf].filetype = "cpp"
+  vim.api.nvim_buf_set_lines(pair_buf, 0, -1, false, { "{}" })
+  vim.api.nvim_win_set_cursor(0, { 1, 1 })
+  feed("i<CR><Esc>")
+  assert(
+    vim.deep_equal(vim.api.nvim_buf_get_lines(pair_buf, 0, -1, false), { "{", "", "}" }),
+    "Empty pair did not expand into three lines"
+  )
+  vim.api.nvim_win_set_buf(0, original_buf)
+  vim.api.nvim_buf_delete(pair_buf, { force = true })
+
   for _, key in ipairs({
     "fb", "ce", "fg", "fs", "fS", "fd", "fD", "fc", "fh", "fk", "fm", "fj", "fl", "fq", "f/", "f:",
     "df", "lr", "mp", ".", "S", "nm", "nc", "us",

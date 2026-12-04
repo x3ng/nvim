@@ -1,6 +1,23 @@
 vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<cr>", { desc = "Clear Highlight", silent = true })
 
 if not vim.g.vscode then
+  -- ── Editing ───────────────────────────────────────────────────────────────
+  -- <CR> between an empty pair ({}, (), []) expands it into three lines with
+  -- the cursor on the middle one. mini.pairs can do this on its own, but only
+  -- when its own <CR> mapping is the one that runs. blink.cmp installs a
+  -- buffer-local <CR> and snapshots the global mapping as its fallback, so the
+  -- observed behaviour depended on plugin load order (three lines vs. two).
+  -- Defining <CR> at startup makes it deterministic: mini.pairs deliberately
+  -- skips creating its <CR> mapping when one already exists.
+  vim.keymap.set("i", "<CR>", function()
+    local ok, mini_pairs = pcall(require, "mini.pairs")
+    if ok then
+      local keys = mini_pairs.cr()
+      if keys ~= "\r" then return keys end
+    end
+    return "\r"
+  end, { expr = true, replace_keycodes = false, desc = "Newline / expand empty pair" })
+
   -- ── Buffer navigation ──────────────────────────────────────────────────────
   vim.keymap.set("n", "]b", "<cmd>bnext<CR>", { desc = "Next buffer", silent = true })
   vim.keymap.set("n", "[b", "<cmd>bprev<CR>", { desc = "Prev buffer", silent = true })
