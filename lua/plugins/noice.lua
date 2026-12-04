@@ -24,7 +24,10 @@ return {
     })
   end,
   opts = {
-    cmdline = { enabled = true, view = "cmdline" },
+    -- Noice's native cmdline: a floating popup, so the statusline stays put.
+    -- Keep search on the classic bottom line to avoid moving the eye mid-screen.
+    presets = { bottom_search = true },
+    cmdline = { enabled = true, view = "cmdline_popup" },
     messages = {
       view = "mini",
       view_error = "cmdline_output",
