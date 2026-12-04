@@ -4,6 +4,25 @@ return {
   "folke/noice.nvim",
   lazy = false,
   dependencies = { "MunifTanjim/nui.nvim" },
+  init = function()
+    -- `cmdline_output` is a split, and Noice's `replace` option only applies to
+    -- notification backends. Shell output therefore piles up in the split until
+    -- dismissed. Drop the previous live shell messages before a new `:!` run;
+    -- Noice's history (`:Noice history`) still keeps every run.
+    vim.api.nvim_create_autocmd("CmdlineLeave", {
+      group = vim.api.nvim_create_augroup("UserNoiceShellOutput", { clear = true }),
+      desc = "Replace live shell output, keep Noice history",
+      callback = function()
+        if not vim.fn.getcmdline():match("^%s*!") then return end
+        for _, entry in ipairs(require("noice.view")._views) do
+          if entry.opts.view == "cmdline_output" then
+            entry.view:dismiss()
+            entry.view:display()
+          end
+        end
+      end,
+    })
+  end,
   opts = {
     cmdline = { enabled = true, view = "cmdline" },
     messages = {
