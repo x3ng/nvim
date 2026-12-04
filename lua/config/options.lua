@@ -3,7 +3,7 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 vim.opt.timeoutlen = 300
-vim.opt.jumpoptions = "stack"
+vim.opt.jumpoptions = "stack,view,clean"
 
 -- ── Searching ────────────────────────────────────────────────────────────────
 vim.opt.incsearch = true
